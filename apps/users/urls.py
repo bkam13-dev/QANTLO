@@ -1,6 +1,4 @@
 
-
-
 from django.urls import path
 from apps.users.views import CurrentUserProfileView, CurrentUserView, DeleteAccountView
 

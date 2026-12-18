@@ -14,12 +14,12 @@ from datetime import timedelta
 from pathlib import Path
 import os
 import environ
+from decouple import config
 from dotenv import load_dotenv
 
 
 load_dotenv()
 
-# Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv('SECRET_KEY')
@@ -51,7 +51,6 @@ INSTALLED_APPS = [
     
     'allauth',
     'allauth.account',
-    # Optional -- requires install using `django-allauth[socialaccount]`.
     'allauth.socialaccount',
     
     
@@ -64,7 +63,7 @@ INSTALLED_APPS = [
     'allauth.socialaccount.providers.twitter_oauth2',
 
     
-        # dj-rest-auth
+    # dj-rest-auth
     'dj_rest_auth',
     'dj_rest_auth.registration',
     
@@ -149,8 +148,6 @@ SOCIALACCOUNT_PROVIDERS = {
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
-        'rest_framework.authentication.BasicAuthentication',
-        'rest_framework.authentication.SessionAuthentication',
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'dj_rest_auth.jwt_auth.JWTCookieAuthentication',
 
@@ -269,21 +266,18 @@ REST_AUTH = {
     'JWT_AUTH_REFRESH_COOKIE': 'refresh-token',
     'JWT_AUTH_HTTPONLY': True,
     'JWT_AUTH_SAMESITE': 'Lax',
-    # Return token expiration
     "JWT_AUTH_RETURN_EXPIRATION": True,
-    # CSRF protection for cookie authentication
     "JWT_AUTH_COOKIE_USE_CSRF": True,
     "JWT_AUTH_COOKIE_ENFORCE_CSRF_ON_UNAUTHENTICATED": False,
     
-    # Serializers
     "LOGIN_SERIALIZER":
-        "authentication.serializers.CustomLoginSerializer",
+        "apps.authentication.serializers.CustomLoginSerializer",
 
     "REGISTER_SERIALIZER":
-        "authentication.serializers.CustomRegisterSerializer",
+        "apps.authentication.serializers.CustomRegisterSerializer",
 
     "USER_DETAILS_SERIALIZER":
-        "authentication.serializers.CustomUserDetailsSerializer",
+        "apps.authentication.serializers.CustomUserDetailsSerializer",
 }
 
 
@@ -383,3 +377,8 @@ SOCIALACCOUNT_QUERY_EMAIL = True
 
 
 
+
+ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = '/api/auth/login' 
+LOGIN_URL = '/api/auth/login'
+
+LOGIN_REDIRECT_URL = '/api/users/me/profile'

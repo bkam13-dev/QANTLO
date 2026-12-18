@@ -1,13 +1,12 @@
 from .base import *
 
-DEBUG = os.getenv('DEBUG') == 'False'
+DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS').split(',')
 
-REST_AUTH = {
-    'JWT_AUTH_SECURE': not DEBUG,  # Set to True in production (HTTPS)
-}
+REST_AUTH['JWT_AUTH_SECURE'] = not DEBUG 
+
 
 DATABASES = {
     'default': {

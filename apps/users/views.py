@@ -25,7 +25,7 @@ class CurrentUserProfileView(generics.RetrieveUpdateAPIView):
         return UserProfile.objects.select_related('user').filter(user=self.request.user)
     
     def get_serializer_class(self):
-        if (self.action) == 'retrieve':
+        if (self.request.method) == 'GET':
             return DetailUserProfileSerializer
         return UserProfileSerializer
         
