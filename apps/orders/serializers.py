@@ -38,7 +38,7 @@ class OrderSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'reference', 'created_by', 'created_at']
       
     def validate_items(self, value):
-        if not value or len(self.items) == 0:
+        if not value or len(value) == 0:
             raise serializers.ValidationError("Une commande doit contenir au moins un article.")
         return value
             

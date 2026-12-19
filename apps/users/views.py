@@ -1,25 +1,70 @@
 from django.shortcuts import render
-from apps.users.models import CustomUser, UserProfile
+from apps.users.models import UserProfile,  CustomUser
 from apps.users.serializers import CustomUserSerializer, UserProfileSerializer, DetailUserProfileSerializer
-from rest_framework import viewsets
+from rest_framework import generics, serializers
+from rest_framework.permissions import IsAuthenticated
+from django.contrib.auth import get_user_model
+from rest_framework.parsers import MultiPartParser, FormParser
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 
 # Create your views here.
 
+User = get_user_model()
 
-
-class CustomUserViewset(viewsets.ModelViewSet):
-    queryset = CustomUser.objects.all()
+class CurrentUserView(generics.RetrieveUpdateAPIView):
     serializer_class = CustomUserSerializer
+    permission_classes = [IsAuthenticated]
     
+    def get_object(self):
+        return self.request.user
     
-class UserProfileViewset(viewsets.ModelViewSet):
-    queryset = UserProfile.objects.select_related('user').all()
-    serializer_class = UserProfileSerializer
+class CurrentUserProfileView(generics.RetrieveUpdateAPIView):
+    permission_classes = [IsAuthenticated]
+    parser_classes = [MultiPartParser, FormParser]
+    
+    def get_queryset(self):
+        return UserProfile.objects.select_related('user').filter(user=self.request.user)
     
     def get_serializer_class(self):
-        if (self.action) not in ['list', 'retrieve']:
-            return UserProfileSerializer
-        return DetailUserProfileSerializer
+        if (self.request.method) == 'GET':
+            return DetailUserProfileSerializer
+        return UserProfileSerializer
+        
+    def get_object(self):
+        return self.request.user.profile
+
+
+
+class EmptySerializer(serializers.Serializer):
+    pass
+
+
+@extend_schema(
+    summary="Désactiver / supprimer le compte courant",
+    description="Désactive le compte de l'utilisateur authentifié (`is_active=False`) et invalide son mot de passe.",
+    responses={
+        204: OpenApiResponse(description="Compte désactivé"),
+        401: OpenApiResponse(description="Non authentifié"),
+    },
+)
     
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+class DeleteAccountView(generics.DestroyAPIView):
+    permission_classes = [IsAuthenticated]
+    
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return CustomUser.objects.none()
+        return CustomUser.objects.filter(pk=self.request.user.pk)
+    
+    def get_object(self):
+        return self.request.user
+    
+    def perform_destroy(self, instance):
+        instance.is_active = False
+        instance.set_unusable_password()
+        instance.save(
+            update_fields = [
+                "is_active",
+                "password",
+            ]
+        )
