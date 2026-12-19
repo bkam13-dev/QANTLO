@@ -3,10 +3,10 @@
 API REST de **QANTLO**, une plateforme de gestion de stock avec prévision de réapprovisionnement. Ce dépôt contient exclusivement le code source du backend (le frontend fera l'objet d'un dépôt séparé).
 
 ![Statut](https://img.shields.io/badge/statut-en%20d%C3%A9veloppement-orange)
-![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.14.8-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-REST%20Framework-092E20?logo=django&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Base%20de%20donn%C3%A9es-4169E1?logo=postgresql&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Configuration%20%C3%A0%20venir-2496ED?logo=docker&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Conteneur-2496ED?logo=docker&logoColor=white)
 
 
 
@@ -54,7 +54,7 @@ QANTLO/
 |── docs
 ├── manage.py
 └── requirements.txt
-
+```
 
 Installation et lancement (local)
 Prérequis
