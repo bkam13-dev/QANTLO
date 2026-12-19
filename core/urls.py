@@ -22,7 +22,7 @@ from apps.products.views import ProductViewset, BrandViewset, SupplierViewset, C
 from apps.orders.views import OrderViewset, OrderItemViewset, InvoiceViewset
 from django.conf.urls.static import static
 from django.conf import settings
-
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 
 
 
@@ -50,3 +50,15 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+if getattr(settings, "ENABLE_API_DOCS", False):
+    urlpatterns += [
+        path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+
+        # Interface Swagger UI
+        path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
+
+        # Interface ReDoc
+        path("api/redoc/", SpectacularRedocView.as_view(url_name="schema"), name="redoc"),
+    ]

@@ -2,6 +2,7 @@ from .base import *
 
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
+ENABLE_API_DOCS = os.getenv("ENABLE_API_DOCS", "true").lower() == "true"
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS').split(',')
 

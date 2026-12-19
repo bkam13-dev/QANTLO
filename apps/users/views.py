@@ -1,10 +1,11 @@
 from django.shortcuts import render
 from apps.users.models import UserProfile,  CustomUser
 from apps.users.serializers import CustomUserSerializer, UserProfileSerializer, DetailUserProfileSerializer
-from rest_framework import generics
+from rest_framework import generics, serializers
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth import get_user_model
 from rest_framework.parsers import MultiPartParser, FormParser
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 
 # Create your views here.
 
@@ -31,12 +32,28 @@ class CurrentUserProfileView(generics.RetrieveUpdateAPIView):
         
     def get_object(self):
         return self.request.user.profile
-    
+
+
+
+class EmptySerializer(serializers.Serializer):
+    pass
+
+
+@extend_schema(
+    summary="Désactiver / supprimer le compte courant",
+    description="Désactive le compte de l'utilisateur authentifié (`is_active=False`) et invalide son mot de passe.",
+    responses={
+        204: OpenApiResponse(description="Compte désactivé"),
+        401: OpenApiResponse(description="Non authentifié"),
+    },
+)
     
 class DeleteAccountView(generics.DestroyAPIView):
     permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return CustomUser.objects.none()
         return CustomUser.objects.filter(pk=self.request.user.pk)
     
     def get_object(self):

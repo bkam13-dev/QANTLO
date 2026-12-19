@@ -8,7 +8,7 @@ from apps.users.permissions import IsAdmin, IsManager, IsStaff
 
 
 class CategoryViewset(viewsets.ModelViewSet):
-    queryset = Category.objects.all()
+    queryset = Category.objects.all().prefetch_related("children")
 
 
     permission_map = {

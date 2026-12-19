@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from apps.products.models import Product, Brand, Category, Supplier, Customer
-
+from drf_spectacular.utils import extend_schema_field
 
 
 
@@ -19,15 +19,23 @@ class FlatCategorySerializer(serializers.ModelSerializer):
 
 class TreeCategorySerializer(serializers.ModelSerializer):
     children = serializers.SerializerMethodField()
-    parent = FlatCategorySerializer()
+    parent = FlatCategorySerializer(read_only=True)
+
     class Meta:
         model = Category
-        fields = ['id', 'name', 'slug', 'parent', 'children']
-        read_only_fields = ['id', 'slug']
+        fields = ["id", "name", "slug", "parent", "children"]
+        read_only_fields = ["id", "slug"]
+
+    @extend_schema_field(serializers.ListSerializer(child=serializers.DictField(),))
 
     def get_children(self, obj):
-        if obj.children.exists():
-            return TreeCategorySerializer(obj.children.all(), many=True).data
+        children = obj.children.all()
+        if children.exists():
+            return TreeCategorySerializer(
+                children,
+                many=True,
+                context=self.context,
+            ).data
         return []
 
 class DetailCategorySerializer(serializers.ModelSerializer):

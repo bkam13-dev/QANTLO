@@ -3,6 +3,8 @@ from .base import *
 
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
+ENABLE_API_DOCS = True
+
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 

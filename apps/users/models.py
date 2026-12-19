@@ -22,6 +22,16 @@ class CustomUser(AbstractUser):
     
     def __str__(self):
         return self.username
+
+    def save(self, *args, **kwargs):
+        # 1. Un superuser doit toujours avoir le rôle ADMIN et l'accès admin Django
+        if self.is_superuser:
+            self.role = self.UserType.ADMIN
+            self.is_staff = True
+        # 2. Un utilisateur au rôle ADMIN a accès à /admin/ 
+        elif self.role == self.UserType.ADMIN:
+            self.is_staff = True
+        super().save(*args, **kwargs)
     
     
 

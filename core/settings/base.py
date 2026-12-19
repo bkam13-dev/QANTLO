@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     'rest_framework_simplejwt',
     'rest_framework_simplejwt.token_blacklist',
 
+    'drf_spectacular',
     
     'apps.inventory.apps.InventoryConfig',
     'apps.orders.apps.OrdersConfig',
@@ -179,8 +180,31 @@ REST_FRAMEWORK = {
         "password_reset":
             "3/hour",
     },
+
+    "DEFAULT_SCHEMA_CLASS": 'drf_spectacular.openapi.AutoSchema'
 }
 
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "QANTLO API",
+    "DESCRIPTION": "API de gestion de stock avec authentification par social ou en cookies JWT, RBAC (staff, manager, admin).",
+    "VERSION": "1.0.0",
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SECURITY": [{"BearerAuth": []}],
+    "COMPONENTS": {
+        "securitySchemes": {
+            "BearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+            }
+        }
+    },
+}
+
+
+ENABLE_API_DOCS = False
 
 ROOT_URLCONF = 'core.urls'
 
